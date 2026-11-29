@@ -1,0 +1,67 @@
+name: 发布油猴脚本
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '*.user.js'
+      - 'scripts/**'
+      - '.github/workflows/publish.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-userscripts
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出最新脚本源码
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.x'
+
+      - name: 校验脚本并生成发布文件
+        run: |
+          node --check sb6657.user.js
+          node --check douyin++.user.js
+          node scripts/build.mjs "$RUNNER_TEMP/userscripts"
+
+      - name: 创建发布仓临时令牌
+        id: pages-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.PAGES_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PAGES_APP_PRIVATE_KEY }}
+          owner: sb6657-cn
+          repositories: sb6657-cn.github.io
+          permission-contents: write
+
+      - name: 检出发布仓
+        uses: actions/checkout@v6
+        with:
+          repository: sb6657-cn/sb6657-cn.github.io
+          ref: main
+          path: pages-repo
+          token: ${{ steps.pages-token.outputs.token }}
+
+      - name: 提交并推送脚本和清单
+        env:
+          APP_SLUG: ${{ steps.pages-token.outputs.app-slug }}
+          GH_TOKEN: ${{ steps.pages-token.outputs.token }}
+        run: |
+          login="${APP_SLUG}[bot]"
+          id=$(gh api "/users/$login" --jq '.id')
+          git -C pages-repo config user.name "$login"
+          git -C pages-repo config user.email "${id}+${login}@users.noreply.github.com"
+          bash scripts/publish.sh pages-repo "$RUNNER_TEMP/userscripts" "$(git rev-parse HEAD)"
