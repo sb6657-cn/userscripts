@@ -9,7 +9,7 @@
 
 ## 发布
 
-1. 修改对应脚本，将文件头的 `@version` 和脚本内的 `CURRENT_VERSION` 一起递增。版本格式为 `vYYYY.MM.DD.NN`，当天首次发布用 `01`。保留文件头里的官方安装与更新地址。
+1. 修改对应脚本，并递增文件头的 `@version`。版本格式为 `vYYYY.MM.DD.NN`，当天首次发布用 `01`。直播间的「检查更新」从 `GM_info.script.version` 读取已安装版本。保留文件头里的官方安装与更新地址。
 2. 在仓库根目录运行 `node scripts/build.mjs <输出目录>` 可本地验证并生成发布文件。使用 Node.js 22 或更新版本，输出目录选在工作区以外。
 3. 推送脚本或发布流程的改动到 `main`，或在 GitHub Actions 手动运行「发布油猴脚本」。工作流根据脚本头生成两份脚本、对应的 gzip 文件和 [版本清单](https://sb6657.cn/userscripts.json)，以 GitHub App 身份提交到 [Pages 发布仓](https://github.com/sb6657-cn/sb6657-cn.github.io)。发布提交说明包含脚本源码提交 SHA。
 

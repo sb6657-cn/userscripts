@@ -30,9 +30,6 @@ function readMetadata(name, source) {
         throw new Error(`${name} 的版本日期无效：${updatedAt}`);
     }
 
-    const localVersion = /^\s*const CURRENT_VERSION = (['"])([^'"]+)\1;/m.exec(source)?.[2];
-    if (localVersion !== version) throw new Error(`${name} 的 CURRENT_VERSION 与 @version 不一致`);
-
     const url = `/${name}`;
     for (const key of ['downloadURL', 'updateURL']) {
         if (field(key) !== `https://sb6657.cn${url}`) throw new Error(`${name} 的 @${key} 必须指向官网固定地址`);
